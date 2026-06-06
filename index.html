@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nigerian Grade & GPA Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+
+    <!-- HEADER -->
+    <header class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold text-emerald-700 tracking-tight">
+        <i class="fas fa-graduation-cap text-emerald-500 mr-2"></i>Grade & GPA Calculator
+      </h1>
+      <p class="text-gray-500 mt-1 text-sm sm:text-base">Nigerian University 5.0 Grading System</p>
+    </header>
+
+    <!-- SUMMARY DASHBOARD -->
+    <section id="summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8"></section>
+
+    <!-- SEMESTER TOGGLE -->
+    <div class="flex items-center justify-center gap-2 mb-6">
+      <button id="sem1Btn" class="sem-btn px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm border">First Semester</button>
+      <span class="text-gray-300 text-lg">|</span>
+      <button id="sem2Btn" class="sem-btn px-5 py-2 rounded-lg text-sm font-medium transition shadow-sm border">Second Semester</button>
+    </div>
+
+    <!-- ADD COURSE FORM -->
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-plus-circle text-emerald-500"></i> Add a Course
+        <span id="activeSemLabel" class="text-sm font-normal text-gray-400 ml-1"></span>
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="courseCode" class="block text-sm font-medium text-gray-600 mb-1">Course Code / Name</label>
+          <input type="text" id="courseCode" placeholder="e.g. MTH 101" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" />
+        </div>
+        <div>
+          <label for="score" class="block text-sm font-medium text-gray-600 mb-1">Score (0–100)</label>
+          <input type="number" id="score" min="0" max="100" placeholder="e.g. 72" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" />
+        </div>
+        <div>
+          <label for="creditUnit" class="block text-sm font-medium text-gray-600 mb-1">Credit Unit</label>
+          <select id="creditUnit" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition bg-white">
+            <option value="" disabled selected>Select</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </div>
+      <button id="addBtn" class="mt-4 w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] text-white font-medium rounded-lg transition shadow-sm">
+        <i class="fas fa-plus mr-1"></i> Add Course
+      </button>
+    </section>
+
+    <!-- COURSE LIST TABLES -->
+    <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6">
+      <div class="flex items-center gap-3 mb-4 border-b border-gray-200">
+        <button id="tabSem1" class="sem-tab px-1 py-3 text-sm font-medium border-b-2 transition">First Semester</button>
+        <button id="tabSem2" class="sem-tab px-1 py-3 text-sm font-medium border-b-2 transition">Second Semester</button>
+      </div>
+
+      <!-- First Semester -->
+      <div id="sem1Section" class="sem-section">
+        <div id="emptySem1" class="text-center py-10 text-gray-400 hidden">
+          <i class="fas fa-book-open text-3xl mb-2 block"></i>
+          <p class="text-sm">No courses in First Semester yet.</p>
+        </div>
+        <div id="tableWrap1" class="overflow-x-auto">
+          <table class="w-full text-sm text-left sem-table">
+            <thead>
+              <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wide text-xs">
+                <th class="py-3 pr-2">Course Code</th>
+                <th class="py-3 pr-2">Score</th>
+                <th class="py-3 pr-2">Credit Unit</th>
+                <th class="py-3 pr-2">Grade</th>
+                <th class="py-3 pr-2">Grade Point</th>
+                <th class="py-3 pr-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbody1"></tbody>
+          </table>
+        </div>
+        <div id="sem1Gpa" class="mt-3 text-right text-sm text-gray-500 font-medium"></div>
+      </div>
+
+      <!-- Second Semester -->
+      <div id="sem2Section" class="sem-section hidden">
+        <div id="emptySem2" class="text-center py-10 text-gray-400 hidden">
+          <i class="fas fa-book-open text-3xl mb-2 block"></i>
+          <p class="text-sm">No courses in Second Semester yet.</p>
+        </div>
+        <div id="tableWrap2" class="overflow-x-auto">
+          <table class="w-full text-sm text-left sem-table">
+            <thead>
+              <tr class="border-b border-gray-200 text-gray-500 uppercase tracking-wide text-xs">
+                <th class="py-3 pr-2">Course Code</th>
+                <th class="py-3 pr-2">Score</th>
+                <th class="py-3 pr-2">Credit Unit</th>
+                <th class="py-3 pr-2">Grade</th>
+                <th class="py-3 pr-2">Grade Point</th>
+                <th class="py-3 pr-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbody2"></tbody>
+          </table>
+        </div>
+        <div id="sem2Gpa" class="mt-3 text-right text-sm text-gray-500 font-medium"></div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-gray-400 mt-8">
+      &copy; 2026 Nigerian Grade &amp; GPA Calculator
+    </footer>
+  </div>
+
+  <script>
+    // ============================================================
+    // STORAGE
+    // ============================================================
+    const STORAGE_KEY = 'ng_grade_calc_data';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          // Migrate legacy flat array to { sem1, sem2 }
+          if (Array.isArray(data)) {
+            return { sem1: data, sem2: [] };
+          }
+          return data;
+        }
+      } catch { /* ignore */ }
+      return { sem1: [], sem2: [] };
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    // ============================================================
+    // GRADING LOGIC (Nigerian 5.0 Scale)
+    // ============================================================
+    function gradeInfo(score) {
+      if (score >= 70) return { letter: 'A', points: 5 };
+      if (score >= 60) return { letter: 'B', points: 4 };
+      if (score >= 50) return { letter: 'C', points: 3 };
+      if (score >= 45) return { letter: 'D', points: 2 };
+      if (score >= 40) return { letter: 'E', points: 1 };
+      return { letter: 'F', points: 0 };
+    }
+
+    // ============================================================
+    // CLASS OF DEGREE
+    // ============================================================
+    function degreeClass(cgpa) {
+      if (cgpa >= 4.50) return { label: 'First Class', cls: 'bg-emerald-600 text-white' };
+      if (cgpa >= 3.50) return { label: 'Second Class Upper (2:1)', cls: 'bg-emerald-300 text-emerald-900' };
+      if (cgpa >= 2.40) return { label: 'Second Class Lower (2:2)', cls: 'bg-yellow-300 text-yellow-900' };
+      if (cgpa >= 1.50) return { label: 'Third Class', cls: 'bg-orange-400 text-white' };
+      return { label: 'Pass / Fail', cls: 'bg-red-400 text-white' };
+    }
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    let data = loadData();
+    let activeSem = 1;        // 1 or 2 — which semester the form adds to
+    let activeTab = 1;        // 1 or 2 — which semester table is visible
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const courseCodeEl = document.getElementById('courseCode');
+    const scoreEl = document.getElementById('score');
+    const creditUnitEl = document.getElementById('creditUnit');
+    const addBtn = document.getElementById('addBtn');
+    const summary = document.getElementById('summary');
+
+    const sem1Btn = document.getElementById('sem1Btn');
+    const sem2Btn = document.getElementById('sem2Btn');
+    const activeSemLabel = document.getElementById('activeSemLabel');
+
+    const tabSem1 = document.getElementById('tabSem1');
+    const tabSem2 = document.getElementById('tabSem2');
+    const sem1Section = document.getElementById('sem1Section');
+    const sem2Section = document.getElementById('sem2Section');
+    const emptySem1 = document.getElementById('emptySem1');
+    const emptySem2 = document.getElementById('emptySem2');
+    const tbody1 = document.getElementById('tbody1');
+    const tbody2 = document.getElementById('tbody2');
+    const sem1Gpa = document.getElementById('sem1Gpa');
+    const sem2Gpa = document.getElementById('sem2Gpa');
+
+    // ============================================================
+    // RENDER
+    // ============================================================
+    function render() {
+      renderSemTables();
+      renderSummary();
+      renderSemGpaLabels();
+      saveData(data);
+    }
+
+    // ---- Semester Tables ----
+    function renderSemTables() {
+      renderOneTable(1, tbody1, emptySem1);
+      renderOneTable(2, tbody2, emptySem2);
+    }
+
+    function renderOneTable(sem, tbodyEl, emptyEl) {
+      const courses = sem === 1 ? data.sem1 : data.sem2;
+      tbodyEl.innerHTML = '';
+
+      if (courses.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      courses.forEach((c, i) => {
+        const g = gradeInfo(c.score);
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-gray-100 hover:bg-gray-50 transition';
+        tr.innerHTML = `
+          <td class="py-3 pr-2 font-medium text-gray-800">${escapeHtml(c.code)}</td>
+          <td class="py-3 pr-2">${c.score}</td>
+          <td class="py-3 pr-2">${c.units}</td>
+          <td class="py-3 pr-2">
+            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold ${gradeBadgeCls(g.letter)}">${g.letter}</span>
+          </td>
+          <td class="py-3 pr-2 font-mono">${g.points}.00</td>
+          <td class="py-3 pr-2 text-center">
+            <button data-sem="${sem}" data-index="${i}" class="delete-btn text-red-500 hover:text-red-700 hover:scale-110 transition cursor-pointer" title="Delete course">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </td>
+        `;
+        tbodyEl.appendChild(tr);
+      });
+
+      // Attach delete listeners for this semester
+      tbodyEl.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sem = parseInt(btn.dataset.sem, 10);
+          const idx = parseInt(btn.dataset.index, 10);
+          if (sem === 1) data.sem1.splice(idx, 1);
+          else data.sem2.splice(idx, 1);
+          render();
+        });
+      });
+    }
+
+    function gradeBadgeCls(letter) {
+      const map = {
+        'A': 'bg-emerald-100 text-emerald-800',
+        'B': 'bg-blue-100 text-blue-800',
+        'C': 'bg-yellow-100 text-yellow-800',
+        'D': 'bg-orange-100 text-orange-800',
+        'E': 'bg-red-100 text-red-800',
+        'F': 'bg-gray-200 text-gray-700',
+      };
+      return map[letter] || 'bg-gray-100 text-gray-700';
+    }
+
+    // ---- Semester GPA Labels ----
+    function renderSemGpaLabels() {
+      renderOneGpa(1, sem1Gpa);
+      renderOneGpa(2, sem2Gpa);
+    }
+
+    function renderOneGpa(sem, el) {
+      const courses = sem === 1 ? data.sem1 : data.sem2;
+      if (courses.length === 0) { el.textContent = ''; return; }
+      const totalUnits = courses.reduce((s, c) => s + c.units, 0);
+      const totalGradePoints = courses.reduce((s, c) => s + (gradeInfo(c.score).points * c.units), 0);
+      const gpa = totalGradePoints / totalUnits;
+      el.textContent = `Semester GPA: ${gpa.toFixed(2)} / 5.00  ·  Total Units: ${totalUnits}`;
+    }
+
+    // ---- Summary ----
+    function renderSummary() {
+      const allCourses = [...data.sem1, ...data.sem2];
+      const count = allCourses.length;
+
+      if (count === 0) {
+        summary.innerHTML = `
+          <div class="col-span-full text-center py-6 text-gray-400">
+            <i class="fas fa-chart-simple text-3xl block mb-2"></i>
+            <p class="text-sm">Add courses to see your summary.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const totalUnits = allCourses.reduce((s, c) => s + c.units, 0);
+      const avgScore = allCourses.reduce((s, c) => s + c.score, 0) / count;
+      const totalGradePoints = allCourses.reduce((s, c) => s + (gradeInfo(c.score).points * c.units), 0);
+      const cgpa = totalGradePoints / totalUnits;
+      const degree = degreeClass(cgpa);
+
+      // Per-semester stats
+      const sem1T = data.sem1.reduce((s, c) => s + c.units, 0);
+      const sem2T = data.sem2.reduce((s, c) => s + c.units, 0);
+      const sem1G = data.sem1.length ? (data.sem1.reduce((s, c) => s + (gradeInfo(c.score).points * c.units), 0) / sem1T) : 0;
+      const sem2G = data.sem2.length ? (data.sem2.reduce((s, c) => s + (gradeInfo(c.score).points * c.units), 0) / sem2T) : 0;
+
+      const cards = [
+        { icon: 'fa-chart-line', label: 'Average Score', value: `${avgScore.toFixed(2)}%`, color: 'text-emerald-600' },
+        { icon: 'fa-layer-group', label: 'Total Credit Units', value: totalUnits, color: 'text-blue-600' },
+        { icon: 'fa-calculator', label: 'Current CGPA', value: `${cgpa.toFixed(2)} / 5.00`, color: 'text-emerald-700' },
+        { icon: 'fa-award', label: 'Class of Degree', value: degree.label, color: '', badge: degree.cls },
+      ];
+
+      summary.innerHTML = cards.map(c => `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-col items-center justify-center text-center">
+          <i class="fas ${c.icon} text-2xl ${c.color || 'text-gray-500'} mb-2"></i>
+          <span class="text-xs text-gray-500 uppercase tracking-wide">${c.label}</span>
+          ${c.badge
+            ? `<span class="mt-1 px-3 py-1 rounded-full text-sm font-bold ${c.badge}">${c.value}</span>`
+            : `<span class="mt-1 text-xl font-bold text-gray-800">${c.value}</span>`
+          }
+        </div>
+      `).join('');
+    }
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function shakeEl(el) {
+      el.classList.add('ring-2', 'ring-red-400');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-red-400'), 400);
+    }
+
+    // ---- Semester toggle styling ----
+    function updateSemesterUI() {
+      // Form semester indicator
+      [sem1Btn, sem2Btn].forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600', 'bg-white', 'text-gray-600', 'border-gray-300');
+      });
+      const activeBtn = activeSem === 1 ? sem1Btn : sem2Btn;
+      const inactiveBtn = activeSem === 1 ? sem2Btn : sem1Btn;
+      activeBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+      inactiveBtn.classList.add('bg-white', 'text-gray-600', 'border-gray-300');
+
+      activeSemLabel.textContent = `(${activeSem === 1 ? 'First' : 'Second'} Semester)`;
+
+      // Table tabs
+      [tabSem1, tabSem2].forEach(b => {
+        b.classList.remove('border-emerald-600', 'text-emerald-700', 'border-transparent', 'text-gray-400');
+        b.classList.add('text-gray-400', 'border-transparent');
+      });
+      const activeTabEl = activeTab === 1 ? tabSem1 : tabSem2;
+      activeTabEl.classList.remove('text-gray-400', 'border-transparent');
+      activeTabEl.classList.add('border-emerald-600', 'text-emerald-700');
+
+      // Show / hide sections
+      sem1Section.classList.toggle('hidden', activeTab !== 1);
+      sem2Section.classList.toggle('hidden', activeTab !== 2);
+    }
+
+    // ============================================================
+    // ADD COURSE
+    // ============================================================
+    function addCourse() {
+      const code = courseCodeEl.value.trim();
+      const score = parseInt(scoreEl.value, 10);
+      const units = parseInt(creditUnitEl.value, 10);
+
+      if (!code) { shakeEl(courseCodeEl); return alert('Please enter a course code or name.'); }
+      if (isNaN(score) || score < 0 || score > 100) { shakeEl(scoreEl); return alert('Please enter a valid score between 0 and 100.'); }
+      if (isNaN(units) || units < 1 || units > 6) { shakeEl(creditUnitEl); return alert('Please select a credit unit.'); }
+
+      const course = { code, score, units };
+      if (activeSem === 1) data.sem1.push(course);
+      else data.sem2.push(course);
+
+      render();
+
+      courseCodeEl.value = '';
+      scoreEl.value = '';
+      creditUnitEl.value = '';
+      courseCodeEl.focus();
+    }
+
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    addBtn.addEventListener('click', addCourse);
+
+    [courseCodeEl, scoreEl, creditUnitEl].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') addCourse();
+      });
+    });
+
+    // Semester toggle buttons
+    sem1Btn.addEventListener('click', () => { activeSem = 1; updateSemesterUI(); });
+    sem2Btn.addEventListener('click', () => { activeSem = 2; updateSemesterUI(); });
+
+    // Table tab buttons
+    tabSem1.addEventListener('click', () => { activeTab = 1; updateSemesterUI(); });
+    tabSem2.addEventListener('click', () => { activeTab = 2; updateSemesterUI(); });
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    updateSemesterUI();
+    render();
+  </script>
+
+</body>
+</html>
